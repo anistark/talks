@@ -71,6 +71,8 @@ html, body { height: 100%; overflow: hidden; background: var(--ink); }
 }
 .file { height: 96px; border-bottom: 2px solid var(--line); }
 .foot { flex: 1; border-top: 2px solid var(--line); }
+.handle { display: flex; align-items: center; gap: 18px; }
+.handle svg { width: 36px; height: 36px; margin-top: 8px; fill: currentColor; }
 
 .row {
     display: grid;
@@ -303,7 +305,7 @@ body:hover .fs:hover, .fs:focus-visible { opacity: 1; }
             <div class="row"><i>103</i><b></b><code>&lt;/section&gt;</code></div>
         </div>
 
-        <div class="foot"><span>Kumar Anirudha</span><span>@anistark</span></div>
+        <div class="foot"><span>Kumar Anirudha</span><span class="handle"><svg viewBox="0 0 24 24" role="img" aria-label="GitHub"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>@anistark</span></div>
     </section>
 
     <!-- 2. Show of hands. Read the lines out one at a time. -->
@@ -591,10 +593,10 @@ body:hover .fs:hover, .fs:focus-visible { opacity: 1; }
     <!-- 17. Closing. Same line as slide 4, but the gutter now says "you". -->
     <section class="slide tonight" aria-label="Three steps for tonight">
         <div class="file"><span>Tonight, not someday</span><span>+1 -0</span></div>
-        <svg class="scene" viewBox="0 0 1920 528" role="img" aria-label="Pick something you use. Then look for a good first issue. Then ask before you build.">
+        <svg class="scene" viewBox="0 0 1920 528" role="img" aria-label="Explore something you use. Then study a good first issue. Then ask before you build.">
             <path class="gutter" d="M0 0h200v528H0z"/>
-            <g class="part" style="--i:0"><path class="card heart-card" d="M262 79h476v12h12v346h-12v12h-476v-12h-12v-346h12z"/><path class="heart" transform="translate(415.5 110) scale(11)" d="M2 1h3v1h-3zM8 1h3v1h-3zM1 2h5v1h-5zM7 2h5v1h-5zM0 3h13v1h-13zM0 4h13v1h-13zM0 5h13v1h-13zM0 6h13v1h-13zM1 7h11v1h-11zM2 8h9v1h-9zM3 9h7v1h-7zM4 10h5v1h-5zM5 11h3v1h-3zM6 12h1v1h-1z"/><text x="487" y="343" font-size="63">Pick</text><text x="487" y="411" font-size="28">something you use</text></g>
-            <g class="part" style="--i:1"><path class="card issue-card" d="M737 56h526v12h12v392h-12v12h-526v-12h-12v-392h12z"/><path class="issue" transform="translate(909 94) scale(12)" d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM5 6h3v1h-3zM12 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM9 11h2v1h-2zM4 12h5v1h-5z"/><text x="987" y="346" font-size="70">Look</text><rect class="label" x="765" y="387" width="444" height="62" rx="31"/><text class=on x="987" y="428" font-size="28">good first issue</text></g>
+            <g class="part" style="--i:0"><path class="card heart-card" d="M262 79h476v12h12v346h-12v12h-476v-12h-12v-346h12z"/><path class="heart" transform="translate(415.5 110) scale(11)" d="M2 1h3v1h-3zM8 1h3v1h-3zM1 2h5v1h-5zM7 2h5v1h-5zM0 3h13v1h-13zM0 4h13v1h-13zM0 5h13v1h-13zM0 6h13v1h-13zM1 7h11v1h-11zM2 8h9v1h-9zM3 9h7v1h-7zM4 10h5v1h-5zM5 11h3v1h-3zM6 12h1v1h-1z"/><text x="487" y="343" font-size="63">Explore</text><text x="487" y="411" font-size="28">something you use</text></g>
+            <g class="part" style="--i:1"><path class="card issue-card" d="M737 56h526v12h12v392h-12v12h-526v-12h-12v-392h12z"/><path class="issue" transform="translate(909 94) scale(12)" d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM5 6h3v1h-3zM12 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM9 11h2v1h-2zM4 12h5v1h-5z"/><text x="987" y="346" font-size="70">Study</text><rect class="label" x="765" y="387" width="444" height="62" rx="31"/><text class=on x="987" y="428" font-size="28">good first issue</text></g>
             <g class="part" style="--i:2"><path class="card talk-card" d="M1262 33h596v12h12v438h-12v12h-596v-12h-12v-438h12z"/><path class="talk" transform="translate(1469 77) scale(14)" d="M1 0h11v1h-11zM0 1h1v1h-1zM12 1h1v1h-1zM0 2h1v1h-1zM12 2h1v1h-1zM0 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h3v1h-3zM6 9h6v1h-6zM3 10h1v1h-1zM5 10h1v1h-1zM3 11h2v1h-2zM3 12h1v1h-1z"/><text x="1560" y="366" font-size="84">Ask</text><text x="1560" y="444" font-size="35">before you build</text></g>
         </svg>
         <div class="row add">
@@ -604,7 +606,7 @@ body:hover .fs:hover, .fs:focus-visible { opacity: 1; }
                 <p>Thank you. Your turn now.</p>
             </div>
         </div>
-        <div class="foot"><span>Kumar Anirudha</span><span>@anistark</span></div>
+        <div class="foot"><span>Kumar Anirudha</span><span class="handle"><svg viewBox="0 0 24 24" role="img" aria-label="X"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>@kranirudha</span></div>
     </section>
 
 </main>
