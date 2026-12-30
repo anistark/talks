@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good First Issue</title>
+<meta name="description" content="A talk by Kumar Anirudha on getting started in open source.">
+<meta name="author" content="Kumar Anirudha">
+<link rel="icon" href="../favicon.ico" sizes="16x16">
+
+<style>
+/* The idea: every slide is a diff.
+   Grey context lines = my story. The one green line = what you take home. */
+
+@font-face {
+    font-family: "Pixelspace";
+    src: url("../fonts/Pixelspace-Regular.woff2") format("woff2"),
+         url("../fonts/Pixelspace-Regular.ttf")   format("truetype");
+    font-display: block;
+}
+
+:root {
+    --paper:   #fbfcfb;
+    --gutter:  #edf1ee;
+    --line:    #d5ddd8;
+    --ink:     #0c1d15;
+    --context: #75827b;
+    --add:     #2fd882;
+    --add-dim: #22bd6e;
+    --shut:    #ffd8d2;
+    --shut-dim: #f7beb5;
+
+    --px:   "Pixelspace", ui-monospace, monospace;   /* crisp at multiples of 7px */
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+
+    --gutter-w: 200px;
+    --row: 88px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); }
+
+/* ── stage: slides are drawn at 1920x1080 and scaled to fit ── */
+.stage {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform: translate(-50%, -50%) scale(var(--fit, 1));
+}
+.slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--gutter) var(--gutter-w), var(--paper) 0);
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 34px;
+}
+.slide.on { display: flex; }
+
+/* ── diff parts ───────────────────────────────────────────── */
+.file, .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 80px 12px;        /* Pixelspace sits low in its line box */
+    font-family: var(--px);
+    font-size: 28px;
+    background: var(--paper);
+}
+.file { height: 96px; border-bottom: 2px solid var(--line); }
+.foot { flex: 1; border-top: 2px solid var(--line); }
+
+.row {
+    display: grid;
+    grid-template-columns: var(--gutter-w) 100px 1fr;
+    align-items: center;
+    height: var(--row);
+    color: var(--context);
+    white-space: pre;
+}
+.row > i { font-style: normal; text-align: right; padding-right: 40px; }
+.row > b { font-weight: 400; text-align: center; }
+
+.row.add {
+    height: 330px;
+    background: linear-gradient(90deg, var(--add-dim) var(--gutter-w), var(--add) 0);
+    color: var(--ink);
+    white-space: normal;
+    overflow: hidden;
+}
+.row.add > b { font-family: var(--px); font-size: 112px; padding-bottom: 44px; }
+.row.add > div { padding-bottom: 20px; }
+.row.add h1, .row.add h2 { font-family: var(--px); font-size: 112px; font-weight: 400; line-height: 1; }
+.row.add p   { font-family: var(--px); font-size: 35px; line-height: 1.2; margin-top: 44px; }
+
+/* rows the room is meant to read, not just texture */
+.slide.read { --row: 105.6px; }
+.slide.read .row:not(.add) { font-size: 48px; color: #46544d; }
+.slide.read .row > i { font-size: 34px; }
+.slide.read .row.add h2 { font-size: 91px; }
+
+/* real strings: one that went in, one that needed a reviewer */
+.slide.l10n .row { height: 162px; font-size: 64px; grid-template-columns: var(--gutter-w) 100px 1fr auto; }
+.slide.l10n .row:not(.add):not(.cut) { height: 140px; color: #46544d; }
+.slide.l10n .row.gap { border-top: 2px solid var(--line); }
+.slide.l10n .row.cut { background: linear-gradient(90deg, var(--shut-dim) var(--gutter-w), var(--shut) 0); color: #4d211b; }
+.slide.l10n .row > i { font-size: 40px; }
+.slide.l10n .row > b { font-family: var(--px); font-size: 84px; padding-bottom: 24px; }
+.slide.l10n .row > [lang] { font-family: "Kohinoor Bangla", "Kohinoor Devanagari", "Noto Sans Bengali", "Noto Sans Devanagari", "Nirmala UI", sans-serif; font-weight: 600; font-size: 88px; line-height: 1.3; }
+.slide.l10n .row small { font-family: var(--px); font-size: 42px; padding: 0 80px 12px 0; }
+.slide.l10n .foot h2 { font-size: 91px; font-weight: 400; line-height: 1; padding-bottom: 14px; }
+
+/* a short exchange, one voice per row */
+.slide.chat .row:not(.add) { height: 264px; font-size: 52px; line-height: 1.4; color: #46544d; white-space: normal; }
+.slide.chat .row:not(.add) > p { padding-right: 80px; }
+.slide.chat .row > i { font-size: 40px; }
+.slide.chat .row.add h2 { font-size: 105px; }
+
+/* closed pull requests */
+.slide.shut .row:not(.add) { height: 176px; background: linear-gradient(90deg, var(--shut-dim) var(--gutter-w), var(--shut) 0); color: #4d211b; font-size: 50px; line-height: 1.25; }
+.slide.shut .row:not(.add) + .row:not(.add) { border-top: 2px solid var(--shut-dim); }
+.slide.shut .row:not(.add) > b { font-family: var(--px); }
+.slide.shut .row > i { font-size: 40px; }
+.slide.shut small { font-size: 32px; }
+.slide.shut .row.add h2 { font-size: 91px; }
+
+/* a wide picture with one line under it */
+.slide.shot img { display: block; width: 1920px; height: 676px; object-fit: cover; }
+.slide.shot .row.add { height: 200px; }
+.slide.shot .row.add h2 { font-size: 91px; }
+
+/* contribution graph */
+.slide.graph svg { display: block; width: 1920px; height: 528px; background: var(--paper); }
+.slide.graph text { font: 32px var(--mono); fill: #46544d; }
+.slide.graph .l0 { fill: #e6ebe8; }
+.slide.graph .l1 { fill: #b4ebcd; }
+.slide.graph .l2 { fill: #5fd899; }
+.slide.graph .l3 { fill: #26ad69; }
+.slide.graph .l4 { fill: #137344; }
+.slide.graph .first { stroke: var(--ink); stroke-width: 7; }
+
+/* the college club: details on the left, logo on the right */
+.slide.club .row:not(.add) { height: 176px; font-size: 48px; line-height: 1.35; color: #46544d; white-space: normal; }
+.slide.club .row:not(.add) > p { max-width: 960px; }
+.slide.club .row > i { font-size: 40px; }
+.slide.club .row.add h2 { font-size: 105px; }
+.slide.club img { position: absolute; right: 80px; top: 118px; height: 484px; }
+
+/* organisations, repos and projects */
+.slide.orgs .row.add { height: 200px; }
+.slide.orgs .row.add h2 { font-size: 91px; }
+
+.pills { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 20px 18px; height: 676px; padding: 0 30px; background: var(--paper); list-style: none; }
+.pills li { display: flex; align-items: center; gap: 14px; height: 108px; padding: 0 30px 0 10px; border-radius: 56px; background: #fff; box-shadow: 0 0 0 3px var(--line); overflow: hidden; font: 42px/1 var(--px); white-space: nowrap; }
+.pills img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
+.pills .word { height: 108px; margin-right: -20px; border-radius: 0; }
+.pills span { padding-bottom: 10px; }
+.pills .text { padding: 0 38px; color: #fff; }
+#projects { gap: 16px 18px; }
+#projects li { height: 92px; }
+#projects img:not(.word) { width: 74px; height: 74px; }
+#projects .word { height: 92px; }
+.pills .plain { color: var(--ink); background: var(--gutter); }
+.pills .more { color: var(--ink); background: var(--add); box-shadow: none; }
+.tally { display: grid; grid-template: 338px 338px / 500px 1fr; align-items: center; background: var(--paper); }
+.tally p { padding: 0 0 22px 80px; font: 35px/1 var(--px); }
+.tally b { display: block; margin-bottom: 38px; font-size: 126px; font-weight: 400; }
+.tally .pills { justify-content: flex-start; gap: 16px; height: 338px; padding: 0 40px 0 0; }
+.tally li { gap: 12px; height: 84px; padding: 0 28px 0 9px; font-size: 35px; }
+.tally li.text { padding: 0 28px; }
+.tally img { width: 66px; height: 66px; }
+
+/* an agent on every step */
+.slide.agents .flow { display: flex; align-items: center; justify-content: space-between; height: 528px; padding: 0 80px; background: var(--paper); }
+.slide.agents .flow span { display: grid; justify-items: center; gap: 30px; width: 252px; white-space: nowrap; font: 42px/1 var(--px); }
+.slide.agents .flow svg { height: 91px; fill: var(--ink); shape-rendering: crispEdges; }
+.slide.agents .flow .bot { height: 182px; fill: var(--add-dim); }
+.slide.agents .flow .to { height: 50px; margin-top: 40px; fill: var(--context); }
+.slide.agents .row h2, .slide.idea .row h2 { font-size: 105px; }
+
+/* the same flower, drawn by hand and by a robot */
+.slide.idea .scene { display: block; width: 1920px; height: 528px; background: var(--paper); fill: var(--ink); shape-rendering: crispEdges; }
+.slide.idea .petal { fill: #d0564a; }
+.slide.idea .eye, .slide.idea .wood { fill: #f4bf45; }
+.slide.idea .stem, .slide.idea .bot { fill: var(--add-dim); }
+.slide.idea .front { fill: #ecd3ac; }
+.slide.idea .top { fill: #f6e6cb; }
+.slide.idea .side { fill: #d6b586; }
+.slide.idea .paper { fill: #fff; }
+.slide.idea .to { fill: var(--context); }
+.slide.idea text { font: 49px/1 var(--px); text-anchor: middle; }
+
+/* one pull request, then and now: solid blocks are my time */
+.slide.saved .file i { display: inline-block; width: 28px; height: 28px; margin-right: 20px; background: var(--ink); vertical-align: -3px; }
+.slide.saved .scene { display: block; width: 1920px; height: 528px; background: var(--paper); fill: var(--ink); shape-rendering: crispEdges; }
+.slide.saved .cut { fill: var(--shut); }
+.slide.saved .cut-dim { fill: var(--shut-dim); }
+.slide.saved .gutter { fill: var(--gutter); }
+.slide.saved .mine :not(rect) { fill: var(--paper); }
+.slide.saved .back rect { fill: none; stroke: var(--add-dim); stroke-width: 6; stroke-dasharray: 24 18; }
+.slide.saved .a { fill: var(--add-dim); }
+.slide.saved .b { fill: #d99a1c; }
+.slide.saved .c { fill: #5b8fcf; }
+.slide.saved text { font: 35px/1 var(--px); text-anchor: middle; }
+.slide.saved .big { font-size: 42px; }
+.slide.saved .row h2 { font-size: 91px; }
+
+/* closing: three steps for tonight */
+.slide.tonight .scene { display: block; width: 1920px; height: 528px; background: var(--paper); fill: var(--ink); shape-rendering: crispEdges; }
+.slide.tonight .gutter { fill: var(--gutter); }
+.slide.tonight .heart { fill: #d0564a; }
+.slide.tonight .issue { fill: var(--add-dim); }
+.slide.tonight .card { stroke: var(--ink); stroke-width: 6; }
+.slide.tonight .heart-card { fill: #ffe9e4; }
+.slide.tonight .issue-card { fill: #eeebff; }
+.slide.tonight .talk-card { fill: #dcf7e6; }
+.slide.tonight .label { fill: #7057ff; shape-rendering: auto; }
+.slide.tonight text { font-family: var(--px); text-anchor: middle; }
+.slide.tonight .on { fill: #fff; }
+.slide.tonight .row h2 { font-size: 105px; }
+
+/* ways to contribute: mine on top, the rest below */
+.slide.ways .row:not(.add) { grid-template-columns: var(--gutter-w) 1fr; height: 264px; color: #46544d; }
+.slide.ways .row + .row:not(.add) { border-top: 2px solid var(--line); }
+.slide.ways .row > i { font-size: 40px; }
+.slide.ways ul { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 0 40px; list-style: none; }
+.slide.ways li { display: grid; justify-items: center; gap: 24px; font-size: 28px; }
+.slide.ways svg { width: 117px; height: 117px; fill: var(--ink); shape-rendering: crispEdges; }
+.slide.ways .mine svg { fill: var(--add-dim); }
+
+/* the line gets inserted, pushing the file apart */
+@media (prefers-reduced-motion: no-preference) {
+    .slide.on .row.add { animation: insert .7s cubic-bezier(.2, .8, .2, 1) .5s backwards; }
+    @keyframes insert { from { height: 0; } }
+    .slide.on .pills li { animation: arrive .6s cubic-bezier(.3, 1.5, .5, 1) calc(1.3s + var(--i) * .25s) backwards; }
+    .slide.on.ways li { animation: arrive .6s cubic-bezier(.3, 1.5, .5, 1) calc(.5s + var(--i) * .25s) backwards; }
+    .slide.on.ways .row.add { animation-delay: 5s; }
+    .slide.on.agents .flow > * { animation: appear .4s ease-out calc(.5s + var(--i) * .7s) backwards; }
+    .slide.on.agents .row.add { animation-delay: 4.6s; }
+    .slide.on.idea .part { animation: appear .6s ease-out calc(.5s + var(--i) * 1.4s) backwards; }
+    .slide.on.idea .row.add { animation-delay: 4.7s; }
+    .slide.on.saved .part { animation: appear .3s ease-out calc(.5s + var(--i) * .55s) backwards; }
+    .slide.on.saved .row.add { animation-delay: 6.2s; }
+    @keyframes forward { from { opacity: 0; transform: translateX(-240px); } }
+    .slide.on.tonight .part { animation: forward .8s cubic-bezier(.2, .8, .2, 1) calc(.5s + var(--i) * 1.2s) backwards; }
+    .slide.on.tonight .row.add { animation-delay: 4.4s; }
+    @keyframes appear { from { opacity: 0; } }
+    @keyframes arrive { from { opacity: 0; transform: scale(0); } }
+}
+
+/* ── full screen button, appears on hover ─────────────────── */
+.fs {
+    position: fixed; right: 20px; top: 20px;
+    width: 44px; height: 44px;
+    border: 0; background: var(--ink); color: var(--paper);
+    font-size: 22px; cursor: pointer;
+    opacity: 0; transition: opacity .2s;
+}
+body:hover .fs:hover, .fs:focus-visible { opacity: 1; }
+:fullscreen .fs { display: none; }
+
+/* ── print: one slide per page ────────────────────────────── */
+@media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { height: auto; overflow: visible; }
+    .stage { position: static; transform: none; height: auto; }
+    .slide { display: flex; position: relative; height: 1080px; break-after: page; }
+    .slide * { animation: none !important; }
+    .fs { display: none; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+
+<main class="stage">
+
+    <!-- 1. Title. The surrounding code is the real context of
+         https://github.com/mozilla/bedrock/pull/2259 (+1 -0). -->
+    <section class="slide" aria-label="Title">
+        <div class="file"><span>firefox/releases/os-notes.html</span><span>+1 -0</span></div>
+
+        <div aria-hidden="true">
+            <div class="row"><i>97</i><b></b><code>&lt;section id="other"&gt;</code></div>
+            <div class="row"><i>98</i><b></b><code>  &lt;h3&gt;{{ _('Other Resources') }}&lt;/h3&gt;</code></div>
+            <div class="row"><i>99</i><b></b><code>  &lt;ul&gt;</code></div>
+        </div>
+
+        <div class="row add">
+            <i>100</i><b aria-hidden="true">+</b>
+            <div>
+                <h1>Good first issue</h1>
+                <p>My journey in open source, and the start of yours</p>
+            </div>
+        </div>
+
+        <div aria-hidden="true">
+            <div class="row"><i>101</i><b></b><code>    &lt;li&gt;&lt;a href="..." class="go"&gt;{{ _('Partner Information') }}&lt;/a&gt;&lt;/li&gt;</code></div>
+            <div class="row"><i>102</i><b></b><code>  &lt;/ul&gt;</code></div>
+            <div class="row"><i>103</i><b></b><code>&lt;/section&gt;</code></div>
+        </div>
+
+        <div class="foot"><span>Kumar Anirudha</span><span>@anistark</span></div>
+    </section>
+
+    <!-- 2. Show of hands. Read the lines out one at a time. -->
+    <section class="slide read" aria-label="Show of hands">
+        <div class="file"><span>hands-up.txt</span><span>+? -0</span></div>
+
+        <div class="row"><i>1</i><b></b><span>Hands up if you have...</span></div>
+        <div class="row"><i>2</i><b></b><span>  used open source today</span></div>
+        <div class="row"><i>3</i><b></b><span>  made a GitHub account</span></div>
+
+        <div class="row add">
+            <i>4</i><b aria-hidden="true">+</b>
+            <div>
+                <h2>sent a pull request</h2>
+                <p>Not yet? This talk is for you</p>
+            </div>
+        </div>
+
+        <div class="row"><i>5</i><b></b><span>  had one closed (same here)</span></div>
+        <div class="row"><i>6</i><b></b><span>  had one merged</span></div>
+
+        <div class="foot"><span>Good first issue</span><span>2</span></div>
+    </section>
+
+    <!-- 3. Localization. Real strings the speaker sent to mozilla.org in April 2014. -->
+    <section class="slide l10n" aria-label="Translating mozilla.org into Bengali and Hindi">
+        <div class="file"><span>mozilla.org, in Bengali and Hindi</span><span>April 2014</span></div>
+
+        <!-- bugzilla.mozilla.org 995565 and 992612 -->
+        <div class="row"><i>en</i><b></b><span>Welcome to Firefox</span></div>
+        <div class="row add"><i>bn</i><b aria-hidden="true">+</b><span lang="bn">Firefox এ স্বাগতম</span></div>
+        <div class="row gap"><i>en</i><b></b><span>Firefox Aurora</span></div>
+        <div class="row cut"><i>hi</i><b aria-hidden="true">-</b><span lang="hi">फ़ायरफ़ॉक्स अरोड़ा</span><small>Firefox Arora</small></div>
+        <div class="row add"><i>hi</i><b aria-hidden="true">+</b><span lang="hi">फ़ायरफ़ॉक्स औरोरा</span><small>Firefox Aurora</small></div>
+
+        <div class="foot"><h2>It started with words</h2><span>3</span></div>
+    </section>
+
+<!-- 4. The question. Quotes are from comments 3 and 4 on
+         https://bugzilla.mozilla.org/show_bug.cgi?id=1029844 -->
+    <section class="slide chat" aria-label="Is it still open?">
+        <div class="file"><span>Mozilla bug 1029844</span><span>5 Sep 2014</span></div>
+
+        <div class="row"><i>bug</i><b></b><p>...please add a "Developer Information" link for Firefox OS</p></div>
+        <div class="row add">
+            <i>me</i><b aria-hidden="true">+</b>
+            <div>
+                <h2>Is it still open?</h2>
+                <p>You can ask this tonight</p>
+            </div>
+        </div>
+        <div class="row"><i>them</i><b></b><p>"Yes ... the bug is available and I would happily review a pull request for it"</p></div>
+
+        <div class="foot"><span>Good first issue</span><span>4</span></div>
+    </section>
+
+<!-- 5. Closed PRs. Quotes are the maintainers' own words:
+         https://github.com/scrollback/scrollback/pull/44
+         https://github.com/pythonindia/junction/pull/249
+         https://github.com/duckduckgo/zeroclickinfo-goodies/pull/1455 -->
+    <section class="slide shut" aria-label="Closed pull requests">
+        <div class="file"><span>My pull requests: closed</span><span>+0 -3</span></div>
+
+        <div class="row"><i>2013</i><b aria-hidden="true">x</b><div><p>"this isn't what the issue is about, actually"</p><small>Scrollback, closed in 11 minutes</small></div></div>
+        <div class="row"><i>2015</i><b aria-hidden="true">x</b><div><p>"we already merged one for the same issue"</p><small>Python India's Junction, closed the next day</small></div></div>
+        <div class="row"><i>2015</i><b aria-hidden="true">x</b><div><p>"there's already an in-progress PR"</p><small>DuckDuckGo, closed 8 days later</small></div></div>
+
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div>
+                <h2>Ask before you build</h2>
+                <p>Not one of them said my code was bad</p>
+            </div>
+        </div>
+
+        <div class="foot"><span>Good first issue</span><span>5</span></div>
+    </section>
+
+<!-- 6. My story starts. Snapshot of the original site: https://in.pycon.org/2013/ -->
+    <section class="slide shot" aria-label="PyCon India 2013">
+        <div class="file"><span>in.pycon.org/2013</span><span>31 Aug 2013</span></div>
+        <img src="pyconindia-2013.png" alt="PyCon India 2013 website banner: Bangalore, NIMHANS Convention Centre, August 31 and September 1, 2013">
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div><h2>My story starts here</h2></div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>6</span></div>
+    </section>
+
+<!-- 7. Joined GitHub. Real contribution levels for 1 Jul to 31 Dec 2013, one
+         digit per day, from https://github.com/anistark?from=2013-01-01&to=2013-12-31
+         Account created 2013-09-01T10:37:10Z (4:07 pm IST). -->
+    <section class="slide graph" aria-label="I joined GitHub">
+        <div class="file"><span>github.com/anistark</span><span>Jul - Dec 2013</span></div>
+        <svg id="graph" viewBox="0 0 1920 528" role="img" aria-label="GitHub contribution graph: empty until 1 September 2013, then regular activity"
+             data-from="2013-07-01" data-first="2013-09-01"
+             data-levels="0000000000000000000000000000000000000000000000000000000000000020000200001441221000100000000000001100000301000002140021114201102010220010220100000000000000000000000000000001000000002112"></svg>
+        <div class="row add">
+            <i>1 Sep</i><b aria-hidden="true">+</b>
+            <div>
+                <h2>I joined GitHub</h2>
+                <p>Before a Selenium session at PyCon India</p>
+            </div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>7</span></div>
+    </section>
+
+<!-- 8. Coders, a Firefox club. Details and logo: https://wiki.mozilla.org/Coders
+         (page created 30 Oct 2013) -->
+    <section class="slide club" aria-label="We started a club">
+        <div class="file"><span>wiki.mozilla.org/Coders</span><span>30 Oct 2013</span></div>
+        <img src="coders-logo.png" alt="Coders club logo: a grey Firefox curled around a laptop, a globe and open source badges">
+        <div class="row"><i>club</i><b></b><p>Coders, for Firefox and open source fans</p></div>
+        <div class="row"><i>where</i><b></b><p>Jalpaiguri Government Engineering College</p></div>
+        <div class="row"><i>who</i><b></b><p>Me and a few friends</p></div>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div>
+                <h2>We started a club</h2>
+                <p>Two months after my first PyCon India</p>
+            </div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>8</span></div>
+    </section>
+
+<!-- 9. Public contributions as GitHub counts them (commits, issues, pull requests, reviews), 30 Dec 2026.
+         166 repos: 140 in 65 organisations and 26 owned by individuals; nothing under anistark/.
+         rms-open-letter (a petition) is left out of both numbers. -->
+    <section class="slide orgs" aria-label="65 organisations and 166 repos">
+        <div class="file"><span>Where I have contributed</span><span>2013 - 2026</span></div>
+        <div class="tally">
+            <p><b>65</b>organisations</p>
+            <ul class="pills" id="orgs"></ul>
+            <p><b>166</b>repos</p>
+            <ul class="pills" id="repos"></ul>
+        </div>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div><h2>One at a time</h2></div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>9</span></div>
+    </section>
+
+<!-- 10. Projects I maintain with a commit on the main branch since 30 Dec 2025, in the order I started on them. Data is in the script below.
+         Left out: demos, personal sites, and repos I only administer through an organisation. -->
+    <section class="slide orgs repos" aria-label="Projects I've maintained in the last 2 years">
+        <div class="file"><span>Projects I've maintained in the last 2 years</span><span>2024 - 2026</span></div>
+        <ul class="pills" id="projects"></ul>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div><h2>Keep the lights on</h2></div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>10</span></div>
+    </section>
+
+<!-- 11. BangPypers: attending from 2014, organising from 2017, handed over in January 2025.
+         Stitched from the group's own logo: https://github.com/bangpypers/assets -->
+    <section class="slide shot" aria-label="BangPypers">
+        <div class="file"><span>Bangalore Python Users Group</span><span>2014 - 2025</span></div>
+        <img src="bangpypers-stitched.webp" alt="The BangPypers logo, embroidered on cloth in blue and yellow thread">
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div><h2>Make room for others</h2></div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>11</span></div>
+    </section>
+
+    <!-- 12. Chair of PyCon India 2024, at the same venue as slide 6. Team: https://in.pycon.org/2024/about/
+         Snapshot of https://in.pycon.org/2024/ with its intro text and buttons removed.
+         Before that: CFP lead 2020, co-chair 2021. After: chair emeritus 2025. -->
+    <section class="slide shot" aria-label="Chair of PyCon India 2024">
+        <div class="file"><span>NIMHANS Convention Centre, Bengaluru</span><span>20 Sep 2024</span></div>
+        <img src="pyconindia-2024.webp" alt="PyCon India 2024 website banner: Bengaluru landmarks and cherry blossom">
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div><h2>I came back as chair</h2></div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>12</span></div>
+    </section>
+
+    <!-- 13. The reveal, kept until here on purpose: earlier slides never say it. -->
+    <section class="slide ways" aria-label="More than code">
+        <div class="file"><span>Ways to contribute</span><span>+14 -0</span></div>
+        <div class="row"><i>me</i><ul class="mine">
+                <li style="--i:0"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h8v1h-8zM0 1h1v1h-1zM7 1h1v1h-1zM0 2h1v1h-1zM3 2h2v1h-2zM7 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM2 4h4v1h-4zM7 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM5 5h1v1h-1zM7 5h6v1h-6zM0 6h1v1h-1zM7 6h1v1h-1zM12 6h1v1h-1zM0 7h2v1h-2zM3 7h5v1h-5zM9 7h2v1h-2zM12 7h1v1h-1zM1 8h2v1h-2zM7 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM7 9h1v1h-1zM9 9h2v1h-2zM12 9h1v1h-1zM7 10h1v1h-1zM12 10h1v1h-1zM7 11h3v1h-3zM11 11h2v1h-2zM9 12h3v1h-3z"/></svg>Translation</li>
+                <li style="--i:1"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M2 0h1v1h-1zM10 0h1v1h-1zM3 1h1v1h-1zM9 1h1v1h-1zM4 2h5v1h-5zM0 3h1v1h-1zM3 3h7v1h-7zM12 3h1v1h-1zM1 4h1v1h-1zM3 4h7v1h-7zM11 4h1v1h-1zM2 5h4v1h-4zM7 5h4v1h-4zM3 6h3v1h-3zM7 6h3v1h-3zM0 7h6v1h-6zM7 7h6v1h-6zM3 8h3v1h-3zM7 8h3v1h-3zM2 9h4v1h-4zM7 9h4v1h-4zM1 10h1v1h-1zM3 10h3v1h-3zM7 10h3v1h-3zM11 10h1v1h-1zM0 11h1v1h-1zM4 11h5v1h-5zM12 11h1v1h-1z"/></svg>Bug reports</li>
+                <li style="--i:2"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M2 0h8v1h-8zM2 1h1v1h-1zM9 1h2v1h-2zM2 2h1v1h-1zM9 2h3v1h-3zM2 3h1v1h-1zM11 3h1v1h-1zM2 4h1v1h-1zM4 4h6v1h-6zM11 4h1v1h-1zM2 5h1v1h-1zM11 5h1v1h-1zM2 6h1v1h-1zM4 6h6v1h-6zM11 6h1v1h-1zM2 7h1v1h-1zM11 7h1v1h-1zM2 8h1v1h-1zM4 8h4v1h-4zM11 8h1v1h-1zM2 9h1v1h-1zM11 9h1v1h-1zM2 10h1v1h-1zM11 10h1v1h-1zM2 11h10v1h-10z"/></svg>Docs</li>
+                <li style="--i:3"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M4 0h5v1h-5zM5 1h1v1h-1zM7 1h1v1h-1zM5 2h1v1h-1zM7 2h1v1h-1zM5 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM8 4h1v1h-1zM4 5h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM5 7h2v1h-2zM9 7h1v1h-1zM2 8h9v1h-9zM2 9h9v1h-9zM1 10h11v1h-11zM1 11h11v1h-11zM2 12h9v1h-9z"/></svg>Testing</li>
+                <li style="--i:4"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M0 0h13v1h-13zM0 1h1v1h-1zM12 1h1v1h-1zM0 2h13v1h-13zM0 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM12 4h1v1h-1zM0 5h1v1h-1zM3 5h2v1h-2zM12 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM12 6h1v1h-1zM0 7h1v1h-1zM3 7h2v1h-2zM12 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM6 8h4v1h-4zM12 8h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1zM0 10h1v1h-1zM12 10h1v1h-1zM0 11h13v1h-13z"/></svg>Code</li>
+                <li style="--i:5"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM3 7h5v1h-5zM8 8h2v1h-2zM9 9h2v1h-2zM10 10h2v1h-2zM11 11h2v1h-2z"/></svg>Research</li>
+                <li style="--i:6"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M2 0h2v1h-2zM9 0h2v1h-2zM2 1h2v1h-2zM9 1h2v1h-2zM0 2h13v1h-13zM0 3h13v1h-13zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM12 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM5 6h2v1h-2zM8 6h2v1h-2zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h2v1h-2zM12 8h1v1h-1zM0 9h1v1h-1zM2 9h2v1h-2zM5 9h2v1h-2zM12 9h1v1h-1zM0 10h1v1h-1zM12 10h1v1h-1zM0 11h13v1h-13z"/></svg>Events</li>
+                <li style="--i:7"><svg viewBox="0 -2 13 13" aria-hidden="true"><path d="M5 0h3v1h-3zM5 1h3v1h-3zM1 2h2v1h-2zM5 2h3v1h-3zM10 2h2v1h-2zM1 3h2v1h-2zM10 3h2v1h-2zM4 4h5v1h-5zM0 5h3v1h-3zM4 5h5v1h-5zM10 5h3v1h-3zM0 6h3v1h-3zM4 6h5v1h-5zM10 6h3v1h-3zM0 7h3v1h-3zM4 7h5v1h-5zM10 7h3v1h-3zM0 8h3v1h-3zM4 8h5v1h-5zM10 8h3v1h-3zM4 9h5v1h-5z"/></svg>Community</li>
+            </ul></div>
+        <div class="row"><i>you?</i><ul>
+                <li style="--i:8"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M9 0h2v1h-2zM8 1h1v1h-1zM11 1h1v1h-1zM7 2h1v1h-1zM12 2h1v1h-1zM6 3h1v1h-1zM11 3h1v1h-1zM5 4h1v1h-1zM10 4h1v1h-1zM4 5h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM2 7h1v1h-1zM7 7h1v1h-1zM1 8h2v1h-2zM6 8h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM5 9h1v1h-1zM0 10h1v1h-1zM4 10h1v1h-1zM0 11h4v1h-4z"/></svg>Design</li>
+                <li style="--i:9"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M0 0h13v1h-13zM0 1h1v1h-1zM12 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM12 2h1v1h-1zM0 3h1v1h-1zM2 3h2v1h-2zM8 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM7 4h3v1h-3zM12 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h5v1h-5zM12 5h1v1h-1zM0 6h1v1h-1zM2 6h3v1h-3zM6 6h5v1h-5zM12 6h1v1h-1zM0 7h1v1h-1zM2 7h9v1h-9zM12 7h1v1h-1zM0 8h1v1h-1zM2 8h9v1h-9zM12 8h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1zM0 10h13v1h-13z"/></svg>Illustration</li>
+                <li style="--i:10"><svg viewBox="0 -2 13 13" aria-hidden="true"><path d="M0 0h9v1h-9zM0 1h1v1h-1zM8 1h1v1h-1zM11 1h2v1h-2zM0 2h1v1h-1zM8 2h1v1h-1zM10 2h3v1h-3zM0 3h1v1h-1zM8 3h5v1h-5zM0 4h1v1h-1zM8 4h5v1h-5zM0 5h1v1h-1zM8 5h5v1h-5zM0 6h1v1h-1zM8 6h1v1h-1zM10 6h3v1h-3zM0 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM0 8h9v1h-9z"/></svg>Video</li>
+                <li style="--i:11"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M5 0h3v1h-3zM5 1h3v1h-3zM0 3h13v1h-13zM4 4h5v1h-5zM4 5h5v1h-5zM4 6h5v1h-5zM4 7h2v1h-2zM7 7h2v1h-2zM3 8h2v1h-2zM8 8h2v1h-2zM3 9h2v1h-2zM8 9h2v1h-2zM2 10h2v1h-2zM9 10h2v1h-2z"/></svg>Accessibility</li>
+                <li style="--i:12"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M4 0h5v1h-5zM3 1h1v1h-1zM9 1h1v1h-1zM3 2h1v1h-1zM9 2h1v1h-1zM3 3h1v1h-1zM9 3h1v1h-1zM1 4h11v1h-11zM1 5h11v1h-11zM1 6h5v1h-5zM7 6h5v1h-5zM1 7h5v1h-5zM7 7h5v1h-5zM1 8h11v1h-11zM1 9h11v1h-11zM1 10h11v1h-11z"/></svg>Security</li>
+                <li style="--i:13"><svg viewBox="0 -1 13 13" aria-hidden="true"><path d="M3 0h7v1h-7zM2 1h2v1h-2zM9 1h2v1h-2zM2 2h2v1h-2zM9 2h2v1h-2zM9 3h2v1h-2zM8 4h2v1h-2zM6 5h2v1h-2zM5 6h2v1h-2zM5 7h2v1h-2zM5 9h2v1h-2zM5 10h2v1h-2z"/></svg>Yours?</li>
+            </ul></div>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div>
+                <h2>More than code</h2>
+                <p>More ways to contribute than we have skills for</p>
+            </div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>13</span></div>
+    </section>
+
+    <!-- 14. The doubt: an agent on every step, nobody in the picture. Slide 15 answers it. -->
+    <section class="slide agents" aria-label="So where are you?">
+        <div class="file"><span>Contributing code in the AI era</span><span>auto mode: on</span></div>
+        <div class="flow" role="img" aria-label="Read, fix, open PR, review and merge, each done by a robot">
+            <span style="--i:0"><svg viewBox="0 0 13 13"><path d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM5 6h3v1h-3zM12 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM9 11h2v1h-2zM4 12h5v1h-5z"/></svg><svg class="bot" viewBox="0 0 13 13"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/></svg>Read</span>
+            <svg class="to" style="--i:1" viewBox="0 0 7 5"><path d="M4 0h1v1h-1zM5 1h1v1h-1zM0 2h7v1h-7zM5 3h1v1h-1zM4 4h1v1h-1z"/></svg>
+            <span style="--i:1"><svg viewBox="0 0 13 13"><path d="M0 0h13v1h-13zM0 1h1v1h-1zM12 1h1v1h-1zM0 2h13v1h-13zM0 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM2 4h2v1h-2zM12 4h1v1h-1zM0 5h1v1h-1zM3 5h2v1h-2zM12 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM12 6h1v1h-1zM0 7h1v1h-1zM3 7h2v1h-2zM12 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM6 8h4v1h-4zM12 8h1v1h-1zM0 9h1v1h-1zM12 9h1v1h-1zM0 10h1v1h-1zM12 10h1v1h-1zM0 11h13v1h-13z"/></svg><svg class="bot" viewBox="0 0 13 13"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/></svg>Fix</span>
+            <svg class="to" style="--i:2" viewBox="0 0 7 5"><path d="M4 0h1v1h-1zM5 1h1v1h-1zM0 2h7v1h-7zM5 3h1v1h-1zM4 4h1v1h-1z"/></svg>
+            <span style="--i:2"><svg viewBox="0 0 12 13"><path d="M0 0h3v1h-3zM7 0h1v1h-1zM0 1h1v1h-1zM2 1h1v1h-1zM6 1h2v1h-2zM0 2h3v1h-3zM5 2h5v1h-5zM1 3h1v1h-1zM6 3h2v1h-2zM10 3h1v1h-1zM1 4h1v1h-1zM7 4h1v1h-1zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM10 8h1v1h-1zM1 9h1v1h-1zM9 9h3v1h-3zM0 10h3v1h-3zM9 10h1v1h-1zM11 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM9 11h3v1h-3zM0 12h3v1h-3z"/></svg><svg class="bot" viewBox="0 0 13 13"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/></svg>Open PR</span>
+            <svg class="to" style="--i:3" viewBox="0 0 7 5"><path d="M4 0h1v1h-1zM5 1h1v1h-1zM0 2h7v1h-7zM5 3h1v1h-1zM4 4h1v1h-1z"/></svg>
+            <span style="--i:3"><svg viewBox="0 0 13 13"><path d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM3 7h5v1h-5zM8 8h2v1h-2zM9 9h2v1h-2zM10 10h2v1h-2zM11 11h2v1h-2z"/></svg><svg class="bot" viewBox="0 0 13 13"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/></svg>Review</span>
+            <svg class="to" style="--i:4" viewBox="0 0 7 5"><path d="M4 0h1v1h-1zM5 1h1v1h-1zM0 2h7v1h-7zM5 3h1v1h-1zM4 4h1v1h-1z"/></svg>
+            <span style="--i:4"><svg viewBox="0 0 13 13"><path d="M11 2h2v1h-2zM10 3h3v1h-3zM9 4h3v1h-3zM0 5h2v1h-2zM8 5h3v1h-3zM0 6h3v1h-3zM7 6h3v1h-3zM1 7h3v1h-3zM6 7h3v1h-3zM2 8h6v1h-6zM3 9h4v1h-4zM4 10h2v1h-2z"/></svg><svg class="bot" viewBox="0 0 13 13"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/></svg>Merge</span>
+        </div>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div>
+                <h2>So where are you?</h2>
+                <p>Every step can be an agent now</p>
+            </div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>14</span></div>
+    </section>
+
+    <!-- 15. The answer: the flower on the box was your idea, whoever draws it. -->
+    <section class="slide idea" aria-label="The idea is yours">
+        <div class="file"><span>Draw a flower on the box</span><span>+1 -0</span></div>
+        <svg class="scene" viewBox="0 0 1920 528" role="img" aria-label="You think of a flower. Then, you drew it on the box by hand. Now, a robot draws the same flower for you.">
+            <g class="part" style="--i:0"><g transform="translate(837 40) scale(13)"><g transform="translate(0 0)"><path class="paper" d="M2 1h15v1h-15zM1 2h17v1h-17zM1 3h17v1h-17zM1 4h17v1h-17zM1 5h17v1h-17zM1 6h17v1h-17zM1 7h17v1h-17zM1 8h17v1h-17zM1 9h17v1h-17zM1 10h17v1h-17zM1 11h17v1h-17zM1 12h17v1h-17zM1 13h17v1h-17zM2 14h15v1h-15z"/><path class="ink" d="M2 0h15v1h-15zM1 1h1v1h-1zM17 1h1v1h-1zM0 2h1v1h-1zM18 2h1v1h-1zM0 3h1v1h-1zM18 3h1v1h-1zM0 4h1v1h-1zM18 4h1v1h-1zM0 5h1v1h-1zM18 5h1v1h-1zM0 6h1v1h-1zM18 6h1v1h-1zM0 7h1v1h-1zM18 7h1v1h-1zM0 8h1v1h-1zM18 8h1v1h-1zM0 9h1v1h-1zM18 9h1v1h-1zM0 10h1v1h-1zM18 10h1v1h-1zM0 11h1v1h-1zM18 11h1v1h-1zM0 12h1v1h-1zM18 12h1v1h-1zM0 13h1v1h-1zM18 13h1v1h-1zM1 14h1v1h-1zM17 14h1v1h-1zM2 15h15v1h-15z"/><path class="ink" d="M14 17h2v1h-2zM13 19h1v1h-1z"/><g transform="translate(6 2)"><path class="petal" d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v1h-7zM0 2h2v1h-2zM5 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM0 4h2v1h-2zM5 4h2v1h-2zM0 5h7v1h-7zM1 6h2v1h-2zM4 6h2v1h-2z"/><path class="eye" d="M2 2h3v1h-3zM2 3h3v1h-3zM2 4h3v1h-3z"/><path class="stem" d="M3 7h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM0 9h2v1h-2zM3 9h3v1h-3zM1 10h3v1h-3zM3 11h1v1h-1z"/></g></g><g transform="translate(4 20)"><path class="ink" d="M3 0h5v1h-5zM2 1h7v1h-7zM2 2h7v1h-7zM2 3h7v1h-7zM3 4h5v1h-5zM2 6h7v1h-7zM1 7h9v1h-9zM0 8h11v1h-11zM0 9h11v1h-11z"/></g></g></g>
+            <g class="part" style="--i:1"><g transform="translate(110 40) scale(13)"><g transform="translate(0 7)"><path class="front" d="M1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16zM1 12h16v1h-16zM1 13h16v1h-16zM1 14h16v1h-16zM1 15h16v1h-16zM1 16h16v1h-16zM1 17h16v1h-16zM1 18h16v1h-16zM1 19h16v1h-16zM1 20h16v1h-16zM1 21h16v1h-16z"/><path class="top" d="M5 1h16v1h-16zM4 2h16v1h-16zM3 3h16v1h-16zM2 4h16v1h-16z"/><path class="side" d="M21 2h1v1h-1zM20 3h2v1h-2zM19 4h3v1h-3zM18 5h4v1h-4zM18 6h4v1h-4zM18 7h4v1h-4zM18 8h4v1h-4zM18 9h4v1h-4zM18 10h4v1h-4zM18 11h4v1h-4zM18 12h4v1h-4zM18 13h4v1h-4zM18 14h4v1h-4zM18 15h4v1h-4zM18 16h4v1h-4zM18 17h4v1h-4zM18 18h3v1h-3zM18 19h2v1h-2zM18 20h1v1h-1z"/><path class="ink" d="M5 0h18v1h-18zM4 1h1v1h-1zM21 1h2v1h-2zM3 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM2 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM1 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM0 5h18v1h-18zM22 5h1v1h-1zM0 6h1v1h-1zM17 6h1v1h-1zM22 6h1v1h-1zM0 7h1v1h-1zM17 7h1v1h-1zM22 7h1v1h-1zM0 8h1v1h-1zM17 8h1v1h-1zM22 8h1v1h-1zM0 9h1v1h-1zM17 9h1v1h-1zM22 9h1v1h-1zM0 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM0 11h1v1h-1zM17 11h1v1h-1zM22 11h1v1h-1zM0 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM0 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM0 14h1v1h-1zM17 14h1v1h-1zM22 14h1v1h-1zM0 15h1v1h-1zM17 15h1v1h-1zM22 15h1v1h-1zM0 16h1v1h-1zM17 16h1v1h-1zM22 16h1v1h-1zM0 17h1v1h-1zM17 17h1v1h-1zM22 17h1v1h-1zM0 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM0 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM0 21h1v1h-1zM17 21h2v1h-2zM0 22h18v1h-18z"/><g transform="translate(5 8)"><path class="petal" d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v1h-7zM0 2h2v1h-2zM5 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM0 4h2v1h-2zM5 4h2v1h-2zM0 5h7v1h-7zM1 6h2v1h-2zM4 6h2v1h-2z"/><path class="eye" d="M2 2h3v1h-3zM2 3h3v1h-3zM2 4h3v1h-3z"/><path class="stem" d="M3 7h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM0 9h2v1h-2zM3 9h3v1h-3zM1 10h3v1h-3zM3 11h1v1h-1z"/></g><g transform="translate(12 8)"><path class="wood" d="M1 1h3v1h-3zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h3v1h-3zM3 4h4v1h-4zM4 5h4v1h-4zM5 6h4v1h-4zM6 7h4v1h-4zM7 8h4v1h-4zM8 9h4v1h-4zM9 10h2v1h-2z"/><path class="ink" d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM1 3h2v1h-2zM6 3h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM4 6h1v1h-1zM9 6h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM6 8h1v1h-1zM11 8h1v1h-1zM7 9h1v1h-1zM12 9h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM9 11h2v1h-2z"/></g></g><g transform="translate(27 20)"><path class="ink" d="M3 0h5v1h-5zM2 1h7v1h-7zM2 2h7v1h-7zM2 3h7v1h-7zM3 4h5v1h-5zM2 6h7v1h-7zM1 7h9v1h-9zM0 8h11v1h-11zM0 9h11v1h-11z"/></g></g></g>
+            <g class="part" style="--i:2"><g transform="translate(1270 40) scale(13)"><g transform="translate(0 7)"><path class="front" d="M1 6h16v1h-16zM1 7h16v1h-16zM1 8h16v1h-16zM1 9h16v1h-16zM1 10h16v1h-16zM1 11h16v1h-16zM1 12h16v1h-16zM1 13h16v1h-16zM1 14h16v1h-16zM1 15h16v1h-16zM1 16h16v1h-16zM1 17h16v1h-16zM1 18h16v1h-16zM1 19h16v1h-16zM1 20h16v1h-16zM1 21h16v1h-16z"/><path class="top" d="M5 1h16v1h-16zM4 2h16v1h-16zM3 3h16v1h-16zM2 4h16v1h-16z"/><path class="side" d="M21 2h1v1h-1zM20 3h2v1h-2zM19 4h3v1h-3zM18 5h4v1h-4zM18 6h4v1h-4zM18 7h4v1h-4zM18 8h4v1h-4zM18 9h4v1h-4zM18 10h4v1h-4zM18 11h4v1h-4zM18 12h4v1h-4zM18 13h4v1h-4zM18 14h4v1h-4zM18 15h4v1h-4zM18 16h4v1h-4zM18 17h4v1h-4zM18 18h3v1h-3zM18 19h2v1h-2zM18 20h1v1h-1z"/><path class="ink" d="M5 0h18v1h-18zM4 1h1v1h-1zM21 1h2v1h-2zM3 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM2 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM1 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM0 5h18v1h-18zM22 5h1v1h-1zM0 6h1v1h-1zM17 6h1v1h-1zM22 6h1v1h-1zM0 7h1v1h-1zM17 7h1v1h-1zM22 7h1v1h-1zM0 8h1v1h-1zM17 8h1v1h-1zM22 8h1v1h-1zM0 9h1v1h-1zM17 9h1v1h-1zM22 9h1v1h-1zM0 10h1v1h-1zM17 10h1v1h-1zM22 10h1v1h-1zM0 11h1v1h-1zM17 11h1v1h-1zM22 11h1v1h-1zM0 12h1v1h-1zM17 12h1v1h-1zM22 12h1v1h-1zM0 13h1v1h-1zM17 13h1v1h-1zM22 13h1v1h-1zM0 14h1v1h-1zM17 14h1v1h-1zM22 14h1v1h-1zM0 15h1v1h-1zM17 15h1v1h-1zM22 15h1v1h-1zM0 16h1v1h-1zM17 16h1v1h-1zM22 16h1v1h-1zM0 17h1v1h-1zM17 17h1v1h-1zM22 17h1v1h-1zM0 18h1v1h-1zM17 18h1v1h-1zM21 18h1v1h-1zM0 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM0 20h1v1h-1zM17 20h1v1h-1zM19 20h1v1h-1zM0 21h1v1h-1zM17 21h2v1h-2zM0 22h18v1h-18z"/><g transform="translate(5 8)"><path class="petal" d="M1 0h2v1h-2zM4 0h2v1h-2zM0 1h7v1h-7zM0 2h2v1h-2zM5 2h2v1h-2zM1 3h1v1h-1zM5 3h1v1h-1zM0 4h2v1h-2zM5 4h2v1h-2zM0 5h7v1h-7zM1 6h2v1h-2zM4 6h2v1h-2z"/><path class="eye" d="M2 2h3v1h-3zM2 3h3v1h-3zM2 4h3v1h-3z"/><path class="stem" d="M3 7h1v1h-1zM3 8h1v1h-1zM5 8h2v1h-2zM0 9h2v1h-2zM3 9h3v1h-3zM1 10h3v1h-3zM3 11h1v1h-1z"/></g><g transform="translate(12 8)"><path class="wood" d="M1 1h3v1h-3zM2 2h1v1h-1zM4 2h1v1h-1zM3 3h3v1h-3zM3 4h4v1h-4zM4 5h4v1h-4zM5 6h4v1h-4zM6 7h4v1h-4zM7 8h4v1h-4zM8 9h4v1h-4zM9 10h2v1h-2z"/><path class="ink" d="M0 0h4v1h-4zM0 1h1v1h-1zM4 1h1v1h-1zM1 2h1v1h-1zM3 2h1v1h-1zM5 2h1v1h-1zM1 3h2v1h-2zM6 3h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM4 6h1v1h-1zM9 6h1v1h-1zM5 7h1v1h-1zM10 7h1v1h-1zM6 8h1v1h-1zM11 8h1v1h-1zM7 9h1v1h-1zM12 9h1v1h-1zM8 10h1v1h-1zM11 10h1v1h-1zM9 11h2v1h-2z"/></g></g><g transform="translate(27 17)"><path class="bot" d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/></g></g></g>
+            <g class="part to" style="--i:1"><g transform="translate(775 330) scale(-10 10)"><path d="M4 0h1v1h-1zM5 1h1v1h-1zM0 2h7v1h-7zM5 3h1v1h-1zM4 4h1v1h-1z"/></g></g>
+            <g class="part to" style="--i:2"><g transform="translate(1145 330) scale(10)"><path d="M4 0h1v1h-1zM5 1h1v1h-1zM0 2h7v1h-7zM5 3h1v1h-1zM4 4h1v1h-1z"/></g></g>
+            <text class="part" style="--i:0" x="960" y="485">You</text>
+            <text class="part" style="--i:1" x="357" y="485">Then</text>
+            <text class="part" style="--i:2" x="1530" y="485">Now</text>
+        </svg>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div>
+                <h2>The idea is yours</h2>
+                <p>Take the help. Keep it real.</p>
+            </div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>15</span></div>
+    </section>
+
+    <!-- 16. The other side: agents check, I read what they found and decide. Solid blocks are my time; the lengths are a picture, not measured. -->
+    <section class="slide saved" aria-label="I still press merge">
+        <div class="file"><span>Reviewing one pull request</span><span><i></i>my time</span></div>
+        <svg class="scene" viewBox="0 0 1920 528" role="img" aria-label="Then, I did five steps myself: review, judge, security, licenses and merge. Now, three robots and Feluda the crab check at the same time, I read what they found, I merge, and I get the rest of the time back.">
+            <path class="cut" d="M0 0h1920v264H0z"/><path class="cut-dim" d="M0 0h200v264H0z"/><path class="gutter" d="M0 264h200v264H0z"/>
+            <text class="big" x="100" y="146">Then</text><text class="big" x="100" y="410">Now</text><path d="M232 129h35v7h-35z"/>
+            <g class="part mine" style="--i:0"><rect x="300" y="32" width="296" height="200"/><path transform="translate(402.5 60) scale(7)" d="M3 0h5v1h-5zM2 1h1v1h-1zM8 1h1v1h-1zM1 2h1v1h-1zM9 2h1v1h-1zM1 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM1 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM8 6h1v1h-1zM3 7h5v1h-5zM8 8h2v1h-2zM9 9h2v1h-2zM10 10h2v1h-2zM11 11h2v1h-2z"/><text x="448" y="202">Review</text></g>
+            <g class="part mine" style="--i:1"><rect x="610" y="32" width="296" height="200"/><path transform="translate(712.5 60) scale(7)" d="M6 0h1v1h-1zM1 1h11v1h-11zM2 2h1v1h-1zM6 2h1v1h-1zM10 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM0 7h5v1h-5zM6 7h1v1h-1zM8 7h5v1h-5zM1 8h3v1h-3zM6 8h1v1h-1zM9 8h3v1h-3zM6 9h1v1h-1zM6 10h1v1h-1zM4 11h5v1h-5zM3 12h7v1h-7z"/><text x="758" y="202">Judge</text></g>
+            <g class="part mine" style="--i:2"><rect x="920" y="32" width="296" height="200"/><path transform="translate(1022.5 60) scale(7)" d="M6 0h1v1h-1zM4 1h5v1h-5zM1 2h4v1h-4zM8 2h4v1h-4zM1 3h1v1h-1zM11 3h1v1h-1zM1 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM8 5h2v1h-2zM11 5h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM7 6h2v1h-2zM11 6h1v1h-1zM1 7h1v1h-1zM3 7h2v1h-2zM6 7h2v1h-2zM11 7h1v1h-1zM1 8h1v1h-1zM4 8h3v1h-3zM11 8h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM10 9h1v1h-1zM3 10h1v1h-1zM9 10h1v1h-1zM4 11h2v1h-2zM7 11h2v1h-2zM6 12h1v1h-1z"/><text x="1068" y="202">Security</text></g>
+            <g class="part mine" style="--i:3"><rect x="1230" y="32" width="296" height="200"/><path transform="translate(1332.5 60) scale(7)" d="M1 0h10v1h-10zM1 1h1v1h-1zM10 1h1v1h-1zM1 2h1v1h-1zM3 2h6v1h-6zM10 2h1v1h-1zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h3v1h-3zM9 6h2v1h-2zM1 7h1v1h-1zM8 7h1v1h-1zM11 7h1v1h-1zM1 8h1v1h-1zM8 8h1v1h-1zM11 8h1v1h-1zM1 9h1v1h-1zM9 9h2v1h-2zM1 10h8v1h-8zM11 10h1v1h-1zM7 11h2v1h-2zM11 11h1v1h-1z"/><text x="1378" y="202">Licenses</text></g>
+            <g class="part mine" style="--i:4"><rect x="1540" y="32" width="296" height="200"/><path transform="translate(1642.5 60) scale(7)" d="M11 2h2v1h-2zM10 3h3v1h-3zM9 4h3v1h-3zM0 5h2v1h-2zM8 5h3v1h-3zM0 6h3v1h-3zM7 6h3v1h-3zM1 7h3v1h-3zM6 7h3v1h-3zM2 8h6v1h-6zM3 9h4v1h-4zM4 10h2v1h-2z"/><text x="1688" y="202">Merge</text></g>
+            <g class="part" style="--i:6"><path class="a" transform="translate(352 310) scale(6)" d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/><path class="b" transform="translate(466 310) scale(6)" d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/><path class="c" transform="translate(352 404) scale(6)" d="M6 0h1v1h-1zM6 1h1v1h-1zM2 2h9v1h-9zM2 3h1v1h-1zM10 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM7 4h2v1h-2zM10 4h3v1h-3zM0 5h3v1h-3zM4 5h2v1h-2zM7 5h2v1h-2zM10 5h3v1h-3zM2 6h1v1h-1zM10 6h1v1h-1zM2 7h1v1h-1zM4 7h5v1h-5zM10 7h1v1h-1zM2 8h9v1h-9zM4 9h1v1h-1zM8 9h1v1h-1zM2 10h9v1h-9zM2 11h9v1h-9zM3 12h2v1h-2zM8 12h2v1h-2z"/><image href="feluda-clear.webp" x="450" y="417" width="110" height="65"/></g>
+            <g class="part mine" style="--i:7"><rect x="610" y="296" width="296" height="200"/><path transform="translate(712.5 324) scale(7)" d="M0 0h13v1h-13zM0 1h1v1h-1zM12 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM5 2h6v1h-6zM12 2h1v1h-1zM0 3h1v1h-1zM2 3h2v1h-2zM12 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h6v1h-6zM12 5h1v1h-1zM0 6h1v1h-1zM2 6h2v1h-2zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h4v1h-4zM12 8h1v1h-1zM0 9h1v1h-1zM2 9h2v1h-2zM12 9h1v1h-1zM0 10h1v1h-1zM12 10h1v1h-1zM0 11h13v1h-13z"/><text x="758" y="466">Read it</text></g>
+            <g class="part mine" style="--i:8"><rect x="920" y="296" width="296" height="200"/><path transform="translate(1022.5 324) scale(7)" d="M11 2h2v1h-2zM10 3h3v1h-3zM9 4h3v1h-3zM0 5h2v1h-2zM8 5h3v1h-3zM0 6h3v1h-3zM7 6h3v1h-3zM1 7h3v1h-3zM6 7h3v1h-3zM2 8h6v1h-6zM3 9h4v1h-4zM4 10h2v1h-2z"/><text x="1068" y="466">Merge</text></g>
+            <g class="part back" style="--i:9"><rect x="1230" y="296" width="606" height="200"/><path transform="translate(1487.5 324) scale(7)" d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM6 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM6 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM6 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM6 6h4v1h-4zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM9 11h2v1h-2zM4 12h5v1h-5z"/><text x="1533" y="466">Time back</text></g>
+        </svg>
+        <div class="row add">
+            <i></i><b aria-hidden="true">+</b>
+            <div>
+                <h2>I still press merge</h2>
+                <p>They check. I read what they found.</p>
+            </div>
+        </div>
+        <div class="foot"><span>Good first issue</span><span>16</span></div>
+    </section>
+
+    <!-- 17. Closing. Same line as slide 4, but the gutter now says "you". -->
+    <section class="slide tonight" aria-label="Three steps for tonight">
+        <div class="file"><span>Tonight, not someday</span><span>+1 -0</span></div>
+        <svg class="scene" viewBox="0 0 1920 528" role="img" aria-label="Pick something you use. Then look for a good first issue. Then ask before you build.">
+            <path class="gutter" d="M0 0h200v528H0z"/>
+            <g class="part" style="--i:0"><path class="card heart-card" d="M262 79h476v12h12v346h-12v12h-476v-12h-12v-346h12z"/><path class="heart" transform="translate(415.5 110) scale(11)" d="M2 1h3v1h-3zM8 1h3v1h-3zM1 2h5v1h-5zM7 2h5v1h-5zM0 3h13v1h-13zM0 4h13v1h-13zM0 5h13v1h-13zM0 6h13v1h-13zM1 7h11v1h-11zM2 8h9v1h-9zM3 9h7v1h-7zM4 10h5v1h-5zM5 11h3v1h-3zM6 12h1v1h-1z"/><text x="487" y="343" font-size="63">Pick</text><text x="487" y="411" font-size="28">something you use</text></g>
+            <g class="part" style="--i:1"><path class="card issue-card" d="M737 56h526v12h12v392h-12v12h-526v-12h-12v-392h12z"/><path class="issue" transform="translate(909 94) scale(12)" d="M4 0h5v1h-5zM2 1h2v1h-2zM9 1h2v1h-2zM1 2h1v1h-1zM11 2h1v1h-1zM1 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM5 6h3v1h-3zM12 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h1v1h-1zM11 9h1v1h-1zM1 10h1v1h-1zM11 10h1v1h-1zM2 11h2v1h-2zM9 11h2v1h-2zM4 12h5v1h-5z"/><text x="987" y="346" font-size="70">Look</text><rect class="label" x="765" y="387" width="444" height="62" rx="31"/><text class=on x="987" y="428" font-size="28">good first issue</text></g>
+            <g class="part" style="--i:2"><path class="card talk-card" d="M1262 33h596v12h12v438h-12v12h-596v-12h-12v-438h12z"/><path class="talk" transform="translate(1469 77) scale(14)" d="M1 0h11v1h-11zM0 1h1v1h-1zM12 1h1v1h-1zM0 2h1v1h-1zM12 2h1v1h-1zM0 3h1v1h-1zM12 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM12 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM0 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM12 8h1v1h-1zM1 9h3v1h-3zM6 9h6v1h-6zM3 10h1v1h-1zM5 10h1v1h-1zM3 11h2v1h-2zM3 12h1v1h-1z"/><text x="1560" y="366" font-size="84">Ask</text><text x="1560" y="444" font-size="35">before you build</text></g>
+        </svg>
+        <div class="row add">
+            <i>you</i><b aria-hidden="true">+</b>
+            <div>
+                <h2>Is it still open?</h2>
+                <p>Thank you. Your turn now.</p>
+            </div>
+        </div>
+        <div class="foot"><span>Kumar Anirudha</span><span>@anistark</span></div>
+    </section>
+
+</main>
+
+<button class="fs" aria-label="Full screen" title="Full screen (F)">&#x26F6;</button>
+
+<script>
+// contribution graph: weeks run left to right, Sunday on top, like GitHub's
+{
+    const svg = document.getElementById('graph'), { from, first, levels } = svg.dataset;
+    const start = new Date(from + 'T00:00Z'), pitch = 64, cell = 55, left = 100, top = 68;
+    let out = '';
+    [...levels].forEach((level, i) => {
+        const day = new Date(+start + i * 864e5), slot = i + start.getUTCDay();
+        const x = left + Math.floor(slot / 7) * pitch, y = top + (slot % 7) * pitch;
+        const hit = day.toISOString().slice(0, 10) === first ? ' first' : '';
+        if (day.getUTCDate() === 1)
+            out += `<text x="${x}" y="46">${day.toLocaleString('en', { month: 'short', timeZone: 'UTC' })}</text>`;
+        out += `<rect class="l${level}${hit}" x="${x}" y="${y}" width="${cell}" height="${cell}" rx="6"/>`;
+    });
+    svg.innerHTML = out;
+}
+
+// a few names from each, by first contribution; the last pill counts the rest
+const orgs = [
+    ["mozilla", "Mozilla"],
+    ["WordPress", "WordPress"],
+    ["duckduckgo", "DuckDuckGo"],
+    ["python", "Python"],
+    ["JetBrains", "JetBrains"],
+    ["ethereum", "Ethereum"],
+    ["getsentry", "Sentry"],
+    ["google-gemini", "Google Gemini"],
+    ["rust-lang", "Rust"],
+    ["", "+56 more"]
+];
+const repos = ["bedrock", "cpython", "go-ethereum", "listmonk", "homebrew-core", "awesome-tuis", "instructor", "typeshed", "Parsenvy", "junction", "+156 more"].map(name => ["", name]);
+// projects, oldest first: logo file, name, pill colour, logo width.
+// No name when the logo already says it, no file when there is no logo.
+const projects = [
+    ["sot", "sot"],
+    ["feluda", "Feluda"],
+    ["wasmrun", "Wasmrun"],
+    ["waspy", "Waspy"],
+    ["ragas", "", "#fff", 270],
+    ["crunchythread", "CrunchyThread"],
+    ["wasmhub", "WasmHub"],
+    ["sutras", "Sutras"],
+    ["", "claudemon", "#0c1d15"],
+    ["", "wasmnet", "#1f5fae"],
+    ["pdfk", "", "#231c16", 240],
+    ["", "pi-usage", "#6d4fd8"],
+    ["agenthub", "AgentHub"],
+    ["", "Ono", "#d8432f"],
+    ["pixelspace", "Pixelspace"],
+    ["panes", "Panes"],
+    ["runek", "runek"],
+    ["orion-core", "Orion Core"],
+    ["arin", "Arin"],
+    ["", "imax-view", "#8a3b12"],
+    ["mido", "mido"],
+    ["git-card", "", "#14141c", 195],
+    ["nightcity", "Night City"],
+    ["soru", "Soru"],
+    ["userscript-arena", "Userscript Arena"]
+];
+function logo(src) {
+    const img = new Image();
+    // a dropped file gets another try
+    let tries = 3;
+    img.onerror = () => tries-- && setTimeout(() => img.src = `${src}?${tries}`, 500);
+    img.src = src;
+    img.alt = '';
+    return img;
+}
+
+function pills(id, items, start = 0) {
+    items.forEach(([file, name, colour, width], i) => {
+        const pill = document.createElement('li');
+        pill.style.setProperty('--i', start + i);
+        if (colour) pill.style.background = colour;
+        if (file) {
+            const img = logo(`${id === 'orgs' ? 'orgs' : 'repos'}/${file}.webp`);
+            if (width) { img.className = 'word'; img.style.width = width + 'px'; img.alt = file; }
+            pill.append(img);
+        } else pill.className = colour ? 'text' : name[0] === '+' ? 'text more' : 'text plain';
+        if (name) pill.append(Object.assign(document.createElement('span'), { textContent: name }));
+        document.getElementById(id).append(pill);
+    });
+}
+pills('orgs', orgs);
+pills('repos', repos, orgs.length + 2);
+pills('projects', projects);
+
+const slides = [...document.querySelectorAll('.slide')];
+let current = 0;
+
+function show(n) {
+    current = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('on', i === current));
+    history.replaceState(null, '', '#' + (current + 1));
+}
+function fromHash() { show((parseInt(location.hash.slice(1), 10) || 1) - 1); }
+function fit() {
+    const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+    document.documentElement.style.setProperty('--fit', scale);
+}
+function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+}
+
+addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest?.('button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) show(current + 1);
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) show(current - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else return;
+    e.preventDefault();
+});
+document.querySelector('.stage').addEventListener('click', e => {
+    if (e.target.closest('a')) return;
+    show(current + (e.clientX < innerWidth / 3 ? -1 : 1));
+});
+document.querySelector('.fs').addEventListener('click', e => { toggleFullscreen(); e.currentTarget.blur(); });
+addEventListener('resize', fit);
+addEventListener('hashchange', fromHash);
+
+fit();
+fromHash();
+</script>
+</body>
+</html>
